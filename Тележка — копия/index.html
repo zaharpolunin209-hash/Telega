@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тележка — Мессенджер</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Приветственный экран -->
+        <div id="welcome-screen" class="screen active">
+            <div class="welcome-container">
+                <div class="logo">
+                    <h1 class="animated-title">Тележка</h1>
+                </div>
+                <p class="tagline animated-subtitle">Общайся с кем угодно</p>
+                <div class="welcome-buttons">
+                    <button id="show-register-btn" class="btn btn-primary btn-animated">
+                        <span>Зарегистрироваться</span>
+                        <i class="fas fa-user-plus"></i>
+                    </button>
+                    <button id="show-login-btn" class="btn btn-secondary btn-animated">
+                        <span>Войти</span>
+                        <i class="fas fa-sign-in-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран входа -->
+        <div id="login-screen" class="screen">
+            <div class="auth-container dark-auth">
+                <div class="auth-header">
+                    <button class="back-btn" onclick="showWelcomeScreen()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="white-text">Вход</h2>
+                </div>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label class="white-text">Gmail</label>
+                        <input type="email" id="login-email" placeholder="example@gmail.com" required class="dark-input">
+                        <small class="hint light-hint">Только Gmail адреса</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="white-text">Пароль</label>
+                        <input type="password" id="login-password" required class="dark-input">
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width btn-animated">
+                        <span>Войти</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+                <p class="auth-switch white-text">
+                    Нет аккаунта? 
+                    <a href="#" onclick="switchToRegister()" class="highlight-link">Зарегистрироваться</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Регистрация - шаг 1 (Gmail) -->
+        <div id="register-step1" class="screen">
+            <div class="auth-container dark-auth">
+                <div class="auth-header">
+                    <button class="back-btn" onclick="showWelcomeScreen()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="white-text">Регистрация</h2>
+                </div>
+                <div class="step-indicator">
+                    <span class="step active">1</span>
+                    <span class="step">2</span>
+                    <span class="step">3</span>
+                </div>
+                <form id="register-step1-form">
+                    <div class="form-group">
+                        <label class="white-text">Gmail</label>
+                        <input type="email" id="reg-email" placeholder="example@gmail.com" required class="dark-input">
+                        <small class="hint light-hint">Мы отправим 6-значный код подтверждения</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width btn-animated">
+                        <span>Отправить код</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Регистрация - шаг 2 (Код подтверждения) -->
+        <div id="register-step2" class="screen">
+            <div class="auth-container dark-auth">
+                <div class="auth-header">
+                    <button class="back-btn" onclick="goToStep1()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="white-text">Подтверждение</h2>
+                </div>
+                <div class="step-indicator">
+                    <span class="step completed">✓</span>
+                    <span class="step active">2</span>
+                    <span class="step">3</span>
+                </div>
+                <p class="info-text white-text">Код отправлен на <span id="user-email-display" class="highlight-text"></span></p>
+                <form id="register-step2-form">
+                    <div class="code-input-container">
+                        <input type="text" id="code-1" maxlength="1" class="code-input dark-input" autofocus>
+                        <input type="text" id="code-2" maxlength="1" class="code-input dark-input">
+                        <input type="text" id="code-3" maxlength="1" class="code-input dark-input">
+                        <input type="text" id="code-4" maxlength="1" class="code-input dark-input">
+                        <input type="text" id="code-5" maxlength="1" class="code-input dark-input">
+                        <input type="text" id="code-6" maxlength="1" class="code-input dark-input">
+                    </div>
+                    <div class="timer white-text">04:59</div>
+                    <button type="submit" class="btn btn-primary full-width btn-animated">
+                        <span>Подтвердить</span>
+                        <i class="fas fa-check"></i>
+                    </button>
+                    <button type="button" id="resend-code" class="btn btn-link">Отправить код повторно</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Регистрация - шаг 3 (Имя и пароль) -->
+        <div id="register-step3" class="screen">
+            <div class="auth-container dark-auth">
+                <div class="auth-header">
+                    <button class="back-btn" onclick="goToStep2()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2 class="white-text">Создание профиля</h2>
+                </div>
+                <div class="step-indicator">
+                    <span class="step completed">✓</span>
+                    <span class="step completed">✓</span>
+                    <span class="step active">3</span>
+                </div>
+                <form id="register-step3-form">
+                    <div class="form-group">
+                        <label class="white-text">Имя пользователя (никнейм)</label>
+                        <input type="text" id="reg-username" placeholder="@username" required class="dark-input">
+                        <small class="hint light-hint">Только уникальные имена</small>
+                        <div id="username-status" class="status-message"></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="white-text">Пароль</label>
+                        <input type="password" id="reg-password" required class="dark-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="white-text">Подтвердите пароль</label>
+                        <input type="password" id="reg-confirm-password" required class="dark-input">
+                    </div>
+                    <button type="submit" class="btn btn-primary full-width btn-animated">
+                        <span>Завершить регистрацию</span>
+                        <i class="fas fa-rocket"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Главный экран (Список чатов) -->
+        <div id="main-screen" class="screen">
+            <div class="main-container">
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <div class="logo-small">
+                            <span class="app-name">Тележка</span>
+                        </div>
+                        <div class="header-icons">
+                            <i class="fas fa-search" onclick="showUserSearch()" title="Найти пользователей"></i>
+                            <i class="fas fa-moon" id="theme-toggle" onclick="toggleTheme()" title="Сменить тему"></i>
+                            <div class="requests-badge" onclick="showFriendRequests()">
+                                <i class="fas fa-user-plus"></i>
+                                <span class="badge" id="requests-badge" style="display: none;">0</span>
+                            </div>
+                            <i class="fas fa-user" onclick="showProfile()" title="Профиль"></i>
+                            <i class="fas fa-sign-out-alt" onclick="logout()" title="Выйти"></i>
+                        </div>
+                    </div>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Поиск по чатам" id="chat-search" oninput="searchChats()">
+                    </div>
+                    <div class="chats-list" id="chats-list">
+                        <!-- Список чатов будет загружаться сюда -->
+                    </div>
+                </div>
+                <div class="chat-area" id="chat-area">
+                    <div class="no-chat-selected">
+                        <i class="fas fa-comments"></i>
+                        <p>Выберите чат, чтобы начать общение</p>
+                        <p class="hint">или нажмите 🔍 чтобы найти пользователя</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран поиска пользователей (новый чат) -->
+        <div id="search-users-screen" class="screen">
+            <div class="main-container">
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <button class="back-btn" onclick="hideUserSearch()">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <span>Поиск пользователей</span>
+                    </div>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Введите никнейм..." id="user-search-input" oninput="searchAllUsers()">
+                    </div>
+                    <div class="search-results" id="user-search-results">
+                        <p class="hint" style="text-align: center; padding: 20px;">Введите никнейм для поиска</p>
+                    </div>
+                </div>
+                <div class="chat-area">
+                    <div class="no-chat-selected">
+                        <i class="fas fa-users"></i>
+                        <p>Найдите пользователя по никнейму</p>
+                        <p class="hint">Можно написать любому пользователю</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран контактов (друзья) -->
+        <div id="contacts-screen" class="screen">
+            <div class="main-container">
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <button class="back-btn" onclick="hideContacts()">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <span>Мои друзья</span>
+                        <i class="fas fa-user-plus" onclick="showUserSearch()" title="Найти новых друзей"></i>
+                    </div>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Поиск среди друзей" id="contacts-search" oninput="searchContacts()">
+                    </div>
+                    <div class="contacts-list" id="contacts-list">
+                        <!-- Список друзей -->
+                    </div>
+                </div>
+                <div class="chat-area">
+                    <div class="no-chat-selected">
+                        <i class="fas fa-user-friends"></i>
+                        <p>Ваши друзья</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран заявок в друзья -->
+        <div id="friend-requests-screen" class="screen">
+            <div class="main-container">
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <button class="back-btn" onclick="hideFriendRequests()">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                        <span>Заявки в друзья</span>
+                        <span class="requests-count" id="requests-count">0</span>
+                    </div>
+                    <div class="requests-list" id="requests-list">
+                        <!-- Список заявок -->
+                    </div>
+                </div>
+                <div class="chat-area">
+                    <div class="no-chat-selected">
+                        <i class="fas fa-user-friends"></i>
+                        <p>Заявки в друзья</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран профиля (текущий пользователь) -->
+        <div id="profile-screen" class="screen">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <button class="back-btn" onclick="hideProfile()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>Мой профиль</h2>
+                    <button class="edit-profile-btn" onclick="toggleEditProfile()" id="edit-profile-btn">
+                        <i class="fas fa-pen"></i>
+                    </button>
+                </div>
+                <div class="profile-content" id="profile-content">
+                    <!-- Информация профиля -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран профиля другого пользователя -->
+        <div id="user-profile-screen" class="screen">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <button class="back-btn" onclick="hideUserProfile()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h2>Профиль пользователя</h2>
+                </div>
+                <div class="profile-content" id="user-profile-content">
+                    <!-- Информация о пользователе (без email) -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран чата -->
+        <div id="chat-screen" class="screen">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <button class="back-btn" onclick="closeChat()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="chat-user-info" id="chat-user-info" onclick="viewUserProfile()">
+                        <!-- Информация о собеседнике -->
+                    </div>
+                    <button class="chat-menu-btn" onclick="toggleChatMenu()">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                    <div class="chat-menu" id="chat-menu" style="display: none;">
+                        <button class="chat-menu-item" onclick="deleteCurrentChat()">
+                            <i class="fas fa-trash"></i> Удалить чат
+                        </button>
+                        <button class="chat-menu-item" onclick="viewUserProfile()">
+                            <i class="fas fa-user"></i> Профиль
+                        </button>
+                    </div>
+                </div>
+                <div class="messages-container" id="messages-container">
+                    <!-- Сообщения -->
+                </div>
+                <div class="message-input-wrapper">
+                    <div class="message-input-container">
+                        <button class="attach-btn" id="attach-btn" onclick="toggleAttachMenu()">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <div class="attach-menu" id="attach-menu" style="display: none;">
+                            <div class="attach-options">
+                                <label for="image-upload" class="attach-option">
+                                    <i class="fas fa-image"></i>
+                                    <span>Фото</span>
+                                </label>
+                                <input type="file" id="image-upload" accept="image/*" style="display: none;">
+                                <button class="attach-option" onclick="toggleVoiceRecording()">
+                                    <i class="fas fa-microphone"></i>
+                                    <span>Голос</span>
+                                </button>
+                            </div>
+                        </div>
+                        <input type="text" id="message-input" placeholder="Напишите сообщение...">
+                        <button id="send-message-btn" class="btn btn-primary btn-circle">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="voice-recording-indicator" id="voice-indicator" style="display: none;">
+                        <div class="recording-animation">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <span class="white-text">Запись... <span id="recording-timer">0:00</span></span>
+                        <div class="recording-controls">
+                            <button class="btn btn-secondary small" onclick="cancelVoiceRecording()">Отмена</button>
+                            <button class="btn btn-primary small" onclick="sendVoiceMessage()">Отправить</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для редактирования профиля -->
+    <div id="edit-profile-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Редактировать профиль</h3>
+                <button class="close-modal" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="avatar-upload-container">
+                    <div class="current-avatar" id="modal-avatar-preview">
+                        <!-- Аватар будет загружаться сюда -->
+                    </div>
+                    <div class="upload-options">
+                        <label for="avatar-upload" class="btn btn-secondary upload-btn">
+                            <i class="fas fa-camera"></i> Загрузить фото
+                        </label>
+                        <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                        <button class="btn btn-link" onclick="removeAvatar()" id="remove-avatar-btn">
+                            Удалить фото
+                        </button>
+                    </div>
+                    <p class="hint">Максимальный размер: 5MB. Форматы: JPG, PNG, GIF</p>
+                </div>
+                
+                <div class="form-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="edit-username" placeholder="@username">
+                    <div id="edit-username-status" class="status-message"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label>О себе</label>
+                    <textarea id="edit-bio" placeholder="Расскажите о себе..." rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditModal()">Отмена</button>
+                <button class="btn btn-primary" onclick="saveProfile()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Подключаем EmailJS и основной скрипт -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
